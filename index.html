@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The English House</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#f5fbff;color:#243746}
+header{background:linear-gradient(135deg,#1976d2,#43c6e8);color:white;padding:34px 20px;text-align:center}
+.logo{font-size:38px;font-weight:800}.sub{font-size:18px;margin-top:7px;direction:ltr}
+.wrap{max-width:1200px;margin:auto;padding:25px 18px 60px}
+.top{display:flex;gap:10px;margin-bottom:20px}.search{flex:1;padding:14px;border:2px solid #dcecf3;border-radius:14px;font-size:16px}
+.btn{border:0;border-radius:11px;padding:12px 17px;cursor:pointer;font-weight:700}.dark{background:#263746;color:#fff}
+.homegrid{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin-bottom:28px}
+.card{background:#fff;border-radius:20px;padding:20px;box-shadow:0 6px 20px #285d7515;border:1px solid #e2eef3;cursor:pointer}
+.card .ico{font-size:36px}.card h3{margin:8px 0}.muted{color:#73838d}
+h2{margin-top:25px}.grades{display:flex;gap:10px;flex-wrap:wrap;margin:15px 0 25px}
+.grade{border:0;color:white;padding:14px 20px;border-radius:16px;cursor:pointer;font-weight:700;font-size:16px}
+.grade.active{outline:4px solid #ccecf8}
+.categories{display:grid;grid-template-columns:repeat(4,1fr);gap:15px}
+.cat{background:#fff;border-radius:20px;padding:20px;min-height:145px;box-shadow:0 6px 20px #285d7515;cursor:pointer;border:1px solid #e2eef3}
+.cat .ico{font-size:40px}.cat h3{margin:8px 0}.tag{font-size:12px;background:#eaf7ff;color:#27769b;padding:4px 8px;border-radius:20px}
+.panel{display:none;background:#fff;border-radius:20px;padding:22px;margin-top:25px;box-shadow:0 6px 20px #285d7515}.panel.show{display:block}
+.resource{padding:15px;border:1px solid #e0edf2;border-radius:14px;margin:10px 0}.open{display:inline-block;margin-top:8px;background:#e9f6ff;color:#1976d2;padding:8px 12px;border-radius:8px;text-decoration:none;font-weight:700}
+.notice{background:#fff7d1;border:1px solid #eadb9a;padding:14px;border-radius:14px;margin:20px 0}
+footer{text-align:center;color:#7b8b95;padding:20px}
+@media(max-width:900px){.homegrid,.categories{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:600px){.top{flex-direction:column}.homegrid,.categories{grid-template-columns:1fr}.logo{font-size:30px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">📚 The English House</div>
+  <div class="sub">English Teaching Resource Hub</div>
+  <div>כל חומרי ההוראה באנגלית — מסודרים, נגישים ובמקום אחד</div>
+</header>
+
+<main class="wrap">
+  <div class="top">
+    <input id="search" class="search" placeholder="🔎 חיפוש בכל האתר..." oninput="render()">
+    <button class="btn dark" onclick="alert('מצב מנהלת יתחבר בשלב הבא')">🔐 מצב מנהלת</button>
+  </div>
+
+  <div class="notice">
+    <b>🚀 האתר שלך מוכן להתחלה!</b><br>
+    זהו שלב העיצוב והמבנה. בשלב הבא נחבר אחסון ענן משותף, כדי שכל חומר שתעלי יופיע גם אצל מורות אחרות.
+  </div>
+
+  <div class="homegrid">
+    <div class="card" onclick="showAll()"><div class="ico">🎓</div><h3>כיתות</h3><div class="muted">ג׳–ח׳ ועוד כיתות שתוסיפי</div></div>
+    <div class="card"><div class="ico">⭐</div><h3>מועדפים</h3><div class="muted">החומרים החשובים שלך</div></div>
+    <div class="card"><div class="ico">🕒</div><h3>נוספו לאחרונה</h3><div class="muted">גישה מהירה לחומרים חדשים</div></div>
+    <div class="card"><div class="ico">🏷️</div><h3>תגיות וסינון</h3><div class="muted">ארגון קל של המאגר</div></div>
+  </div>
+
+  <h2>🎓 בחרי כיתה</h2>
+  <div id="grades" class="grades"></div>
+
+  <h2>📂 תחומי תוכן</h2>
+  <div id="categories" class="categories"></div>
+
+  <section id="panel" class="panel">
+    <button class="btn" onclick="document.getElementById('panel').classList.remove('show')">✕ סגירה</button>
+    <h2 id="panelTitle"></h2>
+    <div id="resources"></div>
+  </section>
+</main>
+
+<footer>The English House · English Teaching Resource Hub</footer>
+
+<script>
+const grades=['ג׳','ד׳','ה׳','ו׳','ז׳','ח׳'];
+const cats=[
+['Vocabulary','📚','אוצר מילים'],
+['Reading','📖','הבנת הנקרא'],
+['Speaking','🗣️','פעילויות דיבור'],
+['Writing','✍️','כתיבה'],
+['Grammar','🔤','דקדוק'],
+['Tests','📝','מבחנים ובוחנים'],
+['Activities','🎲','משחקים ופעילויות'],
+['Worksheets','📄','דפי עבודה']
+];
+let grade='ג׳', cat='';
+function render(){
+  const q=document.getElementById('search').value.toLowerCase();
+  document.getElementById('grades').innerHTML=grades.map((g,i)=>`<button class="grade" style="background:${['#ff8b70','#ff9f43','#38afe6','#51c98b','#987be0','#ee70ae'][i]}" onclick="selectGrade('${g}')">${g}</button>`).join('');
+  document.getElementById('categories').innerHTML=cats.filter(c=>(c[0]+' '+c[2]).toLowerCase().includes(q)).map(c=>`<div class="cat" onclick="openCat('${c[0]}')"><div class="ico">${c[1]}</div><span class="tag">${grade}</span><h3>${c[0]}</h3><div class="muted">${c[2]}</div></div>`).join('');
+}
+function selectGrade(g){grade=g;render()}
+function openCat(c){cat=c;document.getElementById('panel').classList.add('show');document.getElementById('panelTitle').textContent='📂 '+c+' · '+grade;document.getElementById('resources').innerHTML='<div class="resource"><b>עדיין אין חומרים.</b><br><span class="muted">בשלב הבא נוסיף כאן העלאת קבצים, קישורים, תגיות, מועדפים ועוד.</span></div>'}
+function showAll(){window.scrollTo({top:500,behavior:'smooth'})}
+render();
+</script>
+</body>
+</html>
